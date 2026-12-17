@@ -1,0 +1,30 @@
+name: Build APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Extract project
+        run: |
+          unzip -o app.zip -d project
+          find project -maxdepth 3 -type f
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Build APK
+        run: |
+          cd project
+          gradle assembleDebug
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ToiletSnakeAPK
+          path: 'project/**/build/outputs/apk/debug/*.apk'
